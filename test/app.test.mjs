@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { review, inReview, isDue, passes, merge } from '../src/core/grade.js';
 import { SECS, inOrder } from '../src/topics.js';
-import { inl, md } from '../src/core/text.js';
+import { inl, md, eq } from '../src/core/text.js';
 import { fig } from '../src/core/fig.js';
 
 const walk = (d) => readdirSync(d).flatMap((f) => (['node_modules', '.git', 'dist'].includes(f) ? [] : statSync(`${d}/${f}`).isDirectory() ? walk(`${d}/${f}`) : [`${d}/${f}`])), files = walk('.');
@@ -21,3 +21,5 @@ test('기록은 나중에 고친 쪽을 따른다', () => assert.equal(merge({ a
 test('글은 HTML로 해석되지 않는다', () => { assert.match(inl('**굵게** <b>'), /<b>굵게<\/b> &lt;b&gt;/); assert.match(fig({ w: 1, h: 1, e: [['t', 0, 0, '<x>', '']] }), /&lt;x&gt;/); });
 test('굵은 글씨 안에 식을 쓸 수 있다', () => { const h = inl('**밑이 $b$일 때** $x$'); assert.match(h, /^<b>밑이 <span class="katex">/); assert.doesNotMatch(h, /\*\*|\u0001/); });
 test('목록 안의 식은 목록을 끊지 않는다', () => assert.equal((md('1. 가\n$$x=1$$\n2. 나').match(/<ol>/g) || []).length, 1));
+test('화살표로 이어진 식은 화살표 앞에서 나눈다', () => { assert.equal((eq('a=1\\ \\Rightarrow\\ b=2\\ \\Rightarrow\\ c=3').match(/class="pt"/g) || []).length, 3); assert.doesNotMatch(eq('a=1'), /class="pt"/); });
+test('천 단위 띄어쓰기에서 줄이 바뀌지 않는다', () => { assert.equal(inl('15 360달러, 2 000 000'), '15\u00a0360달러, 2\u00a0000\u00a0000'); assert.equal(inl('5 3000'), '5 3000'); });
