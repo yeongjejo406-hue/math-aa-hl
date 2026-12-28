@@ -19,4 +19,5 @@ test('같은 날 다시 성공해도 복습 날짜를 밀지 않는다', () => {
 test('회독 수', () => assert.equal(passes({ m: 0b10110 }), 3));
 test('기록은 나중에 고친 쪽을 따른다', () => assert.equal(merge({ a: { u: '2', v: 1 } }, { a: { u: '3', v: 2 } }).a.v, 2));
 test('글은 HTML로 해석되지 않는다', () => { assert.match(inl('**굵게** <b>'), /<b>굵게<\/b> &lt;b&gt;/); assert.match(fig({ w: 1, h: 1, e: [['t', 0, 0, '<x>', '']] }), /&lt;x&gt;/); });
+test('굵은 글씨 안에 식을 쓸 수 있다', () => { const h = inl('**밑이 $b$일 때** $x$'); assert.match(h, /^<b>밑이 <span class="katex">/); assert.doesNotMatch(h, /\*\*|\u0001/); });
 test('목록 안의 식은 목록을 끊지 않는다', () => assert.equal((md('1. 가\n$$x=1$$\n2. 나').match(/<ol>/g) || []).length, 1));

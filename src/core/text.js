@@ -5,7 +5,8 @@ export const tex = (s, display = false) => katex.renderToString(s, { displayMode
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 export function inl(s) {
-  return String(s).split(/(\$[^$]+\$)/).map((p) => (p.length > 2 && p[0] === '$' && p.endsWith('$') ? tex(p.slice(1, -1)) : esc(p).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'))).join('');
+  const T = []; // 식을 자리표로 바꿔 두고 굵은 글씨를 처리해, 굵은 글씨 안에도 식을 쓸 수 있게 한다.
+  return esc(String(s).replace(/\$([^$]+)\$/g, (_, f) => `\u0001${T.push(tex(f)) - 1}\u0001`)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\u0001(\d+)\u0001/g, (_, i) => T[i]);
 }
 export const lines = (s) => esc(s) && String(s).split('\n').map((l) => `<p${/^(\u3000|　)/.test(l) ? ' class="in2"' : /^([a-d]|\d)\. /.test(l) ? ' class="in1"' : ''}>${inl(l.replace(/^[\u3000　]+/, ''))}</p>`).join('');
 
